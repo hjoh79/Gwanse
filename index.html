@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>관세법 공부</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0a64d8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="관세법">
+<style>
+:root{--bg:#fff;--fg:#1c1c1e;--card:#f2f2f7;--ac:#0a64d8;--ok:#1a8f3c;--no:#d62d2d;--ln:#d8d8de;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f2f2f7;--card:#1c1c1e;--ac:#4c9aff;--ok:#4cd964;--no:#ff6b6b;--ln:#2c2c2e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,"Apple SD Gothic Neo",sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:560px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:24px;margin:8px 0 14px}
+a.app{display:block;text-decoration:none;color:inherit;background:var(--card);border-radius:16px;padding:16px;margin-top:12px}
+a.app b{font-size:19px}.sub{opacity:.65;font-size:14px;margin-top:2px}
+.bar{height:7px;background:var(--bg);border-radius:4px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;background:var(--ac)}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+button{font:inherit;font-weight:600;background:var(--ac);color:#fff;border:0;border-radius:10px;padding:11px 14px;margin:8px 8px 0 0}
+button.g{background:var(--bg);color:var(--fg);border:1px solid var(--ln)}
+textarea{width:100%;height:110px;font:12px/1.3 ui-monospace,monospace;border-radius:10px;border:1px solid var(--ln);background:var(--bg);color:var(--fg);padding:8px;margin-top:8px}
+.warn{color:var(--no);font-weight:600}.ok{color:var(--ok)}
+ol{padding-left:20px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>⚖️ 관세법 공부</h1>
+<a class="app" href="study.html"><b>📖 진도체크</b><div class="sub" id="st"></div><div class="bar"><i id="sb" style="width:0"></i></div></a>
+<a class="app" href="quiz.html"><b>✍️ 암기시험</b><div class="sub" id="qt"></div><div class="bar"><i id="qb" style="width:0"></i></div></a>
+
+<div class="card">
+  <b>💾 백업 / 복원</b>
+  <div class="sub" id="lb"></div>
+  <div class="sub">기록은 이 기기 안에만 저장돼요. 기기를 바꾸거나 앱을 지우기 전에 백업하세요.</div>
+  <button id="bk">백업 만들기</button><button class="g" id="rs">복원하기</button>
+  <div id="panel"></div>
+</div>
+
+<div class="card sub" style="opacity:1">
+  <b style="font-size:16px">📱 홈 화면에 앱으로 추가</b>
+  <ol>
+    <li>Safari로 이 페이지를 엽니다.</li>
+    <li>아래 공유 버튼(□↑) → <b>홈 화면에 추가</b>를 누릅니다.</li>
+    <li>이후에는 반드시 <b>홈 화면 아이콘</b>으로만 여세요. Safari에서 열었을 때와 기록이 따로 저장돼요.</li>
+  </ol>
+</div>
+</main>
+<script>
+const KQ="gwanseQuizV1",KS="gwanseStudyV1",LB="gwanseLastBackup";
+function rd(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}}
+function summary(){
+  const S=rd(KS),Q=rd(KQ);
+  const sn=S&&S.chk?Object.keys(S.chk).length:0,TOT=2122;
+  document.getElementById("st").textContent="체크 "+sn+" / "+TOT+"개 ("+(Math.round(sn/TOT*1000)/10)+"%)";
+  document.getElementById("sb").style.width=(sn/TOT*100)+"%";
+  const st=Q&&Q.stats?Object.values(Q.stats):[],t=st.length,p=st.filter(x=>!x.fail).length;
+  document.getElementById("qt").textContent="푼 조문 "+t+" / 413조 · 통과 "+p+"개";
+  document.getElementById("qb").style.width=(t/413*100)+"%";
+  const has=sn>0||t>0,ts=+localStorage.getItem(LB)||0,el=document.getElementById("lb");
+  if(!ts){el.innerHTML=has?'<span class="warn">아직 백업한 적이 없어요</span>':"아직 백업할 기록이 없어요";}
+  else{const d=Math.floor((Date.now()-ts)/864e5);el.innerHTML='마지막 백업: '+(d?d+"일 전":"오늘")+(d>=7&&has?' <span class="warn">· 백업을 권장해요</span>':"")}
+}
+summary();
+function allData(){const o={app:"gwanse",v:1,ts:Date.now()};const q=rd(KQ),s=rd(KS);if(q)o.quiz=q;if(s)o.study=s;return JSON.stringify(o)}
+const P=document.getElementById("panel");
+document.getElementById("bk").onclick=()=>{
+  const j=allData();
+  P.innerHTML='<div class="sub" style="margin-top:10px">아래 내용을 복사해서 메모 앱 등에 붙여넣어 보관하거나, 파일로 저장하세요.</div><textarea id="ta" readonly></textarea><button id="cp">복사</button><button class="g" id="fl">파일로 저장</button><span id="ms" class="ok sub"></span>';
+  const ta=document.getElementById("ta");ta.value=j;
+  const done=m=>{localStorage.setItem(LB,Date.now());document.getElementById("ms").textContent=m;summary()};
+  document.getElementById("cp").onclick=async()=>{
+    try{await navigator.clipboard.writeText(j)}catch(e){ta.removeAttribute("readonly");ta.focus();ta.select();ta.setSelectionRange(0,j.length);try{document.execCommand("copy")}catch(_){}ta.setAttribute("readonly","")}
+    done("복사했어요")};
+  document.getElementById("fl").onclick=()=>{
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([j],{type:"application/json"}));
+    const d=new Date();a.download="gwanse-backup-"+d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")+".json";
+    document.body.appendChild(a);a.click();a.remove();done("파일로 저장했어요")};
+};
+document.getElementById("rs").onclick=()=>{
+  P.innerHTML='<div class="sub" style="margin-top:10px">백업 내용을 붙여넣거나 백업 파일을 선택하세요.</div><textarea id="ta" placeholder="여기에 붙여넣기"></textarea><input type="file" id="fi" accept=".json,application/json" style="margin-top:8px"><br><button id="go">복원하기</button><span id="ms" class="sub"></span>';
+  const ta=document.getElementById("ta"),ms=document.getElementById("ms");
+  document.getElementById("fi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{ta.value=r.result};r.readAsText(f)};
+  document.getElementById("go").onclick=()=>{
+    let o;try{o=JSON.parse(ta.value.trim())}catch(e){ms.className="warn sub";ms.textContent="백업 내용이 올바르지 않아요";return}
+    if(!o||o.app!=="gwanse"||(!o.quiz&&!o.study)){ms.className="warn sub";ms.textContent="관세법 앱의 백업이 아니에요";return}
+    if(!confirm("지금 기록을 백업 내용으로 바꿀까요?"))return;
+    try{if(o.quiz)localStorage.setItem(KQ,JSON.stringify(o.quiz));if(o.study)localStorage.setItem(KS,JSON.stringify(o.study))}catch(e){ms.className="warn sub";ms.textContent="저장에 실패했어요";return}
+    P.innerHTML='<div class="ok" style="margin-top:10px">✓ 복원했어요</div>';summary()};
+};
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
